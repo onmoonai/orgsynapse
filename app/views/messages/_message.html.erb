@@ -1,0 +1,14 @@
+<div class="message message-<%= message.role %>">
+  <div class="message-role"><%= message.role == "user" ? current_user : "orgsynapse" %></div>
+  <div class="message-body"><%= simple_format(message.content) %></div>
+  <% if message.citations_list.any? %>
+    <div class="citations">
+      Sources:
+      <% message.citations_list.each do |citation| %>
+        <span class="badge">
+          <%= citation["name"] %> — <%= citation["sources"].join(", ").presence || "graph" %>
+        </span>
+      <% end %>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,29 @@
+<h2>Create your company workspace</h2>
+
+<%= form_with url: onboarding_path, local: true, class: "stack" do %>
+  <%= label_tag :tenant_name, "Company name" %>
+  <%= text_field_tag :tenant_name, @tenant.name, required: true, autofocus: true, placeholder: "Acme Trading Ltd" %>
+
+  <%= label_tag :market, "Primary market (decides default connectors)" %>
+  <%= select_tag :market, options_for_select(Tenant::MARKETS.zip(%w[US\ (QuickBooks) UK\ (Xero) TR\ (Logo/e-Fatura)]), @tenant.market) %>
+
+  <hr>
+
+  <%= label_tag :email, "Your work email" %>
+  <%= email_field_tag :email, @user.email, required: true %>
+
+  <%= label_tag :display_name, "Your name" %>
+  <%= text_field_tag :display_name, @user.display_name %>
+
+  <%= label_tag :password, "Password" %>
+  <%= password_field_tag :password, nil, required: true %>
+
+  <%= label_tag :password_confirmation, "Confirm password" %>
+  <%= password_field_tag :password_confirmation, nil, required: true %>
+
+  <% @user.errors.full_messages.each do |msg| %>
+    <div class="error"><%= msg %></div>
+  <% end %>
+
+  <%= submit_tag "Create workspace", class: "btn btn-primary" %>
+<% end %>

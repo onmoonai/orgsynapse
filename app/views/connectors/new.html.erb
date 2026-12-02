@@ -1,0 +1,18 @@
+<% content_for :title, "New connector" %>
+
+<header class="page-header">
+  <h1>Connect a source</h1>
+  <p class="muted">Phase 1 ships the CSV bank feed; QuickBooks, Xero and Logo adapters are on the roadmap.</p>
+</header>
+
+<section class="card">
+  <%= form_with url: connectors_path, local: true, class: "stack" do %>
+    <%= label_tag "connector[name]", "Name" %>
+    <%= text_field_tag "connector[name]", nil, required: true, placeholder: "Main bank account" %>
+
+    <%= label_tag "connector[kind]", "Source type" %>
+    <%= select_tag "connector[kind]", options_for_select(Connector::KINDS.map { |k, label| [ label, k ] }) %>
+
+    <%= submit_tag "Connect", class: "btn btn-primary" %>
+  <% end %>
+</section>

@@ -1,0 +1,34 @@
+<% content_for :title, "Parties" %>
+
+<header class="page-header">
+  <h1>Parties</h1>
+  <p class="muted">People and organizations in your knowledge graph. Duplicates are merged via the review queue.</p>
+</header>
+
+<%= form_with url: parties_path, method: :get, local: true, class: "search-bar" do %>
+  <%= text_field_tag :q, params[:q], placeholder: "Search by name…" %>
+  <%= submit_tag "Search", class: "btn" %>
+<% end %>
+
+<section class="card">
+  <% if @parties.any? %>
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Type</th><th>Roles</th><th>Sales</th><th>Sources</th></tr>
+      </thead>
+      <tbody>
+        <% @parties.each do |party| %>
+          <tr>
+            <td><%= link_to party.name, party_path(party) %></td>
+            <td><%= party.type %></td>
+            <td><%= party.roles.join(", ").presence || "—" %></td>
+            <td class="num"><%= number_to_currency(party.total_for("SalesInvoice") / 100.0, unit: current_tenant.currency_unit) %></td>
+            <td><%= party.source_refs.distinct.pluck(:source_system).join(", ").presence || "manual" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="muted">No parties match. <%= link_to "Connect a source →", new_connector_path %></p>
+  <% end %>
+</section>

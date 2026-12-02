@@ -1,0 +1,82 @@
+<% content_for :title, "Dashboard" %>
+
+<header class="page-header">
+  <h1>Company brain</h1>
+  <p class="muted">Everything orgsynapse knows about <%= current_tenant %>, in one place.</p>
+</header>
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="kpi-value"><%= number_to_currency(@receivables / 100.0, unit: current_tenant.currency_unit) %></div>
+    <div class="kpi-label">Open receivables</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-value"><%= number_to_currency(@payables / 100.0, unit: current_tenant.currency_unit) %></div>
+    <div class="kpi-label">Open payables</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-value"><%= @party_count %></div>
+    <div class="kpi-label">Active parties</div>
+  </div>
+  <div class="kpi <%= @pending_reviews.positive? ? "kpi-warn" : "" %>">
+    <div class="kpi-value"><%= @pending_reviews %></div>
+    <div class="kpi-label">Pending reviews</div>
+  </div>
+</div>
+
+<div class="two-col">
+  <section class="card">
+    <h2>Top customers by sales</h2>
+    <% if @top_customers.any? %>
+      <table>
+        <tbody>
+          <% @top_customers.each do |party| %>
+            <tr>
+              <td><%= link_to party, party_path(party) %></td>
+              <td class="num"><%= number_to_currency(party.total_for("SalesInvoice") / 100.0) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="muted">No customers yet — connect a source or run the seeds.</p>
+    <% end %>
+  </section>
+
+  <section class="card">
+    <h2>Recent economic events</h2>
+    <% if @recent_events.any? %>
+      <table>
+        <tbody>
+          <% @recent_events.first(8).each do |event| %>
+            <tr>
+              <td><%= short_date(event.occurred_on) %></td>
+              <td><%= event.class.name.demodulize.humanize %></td>
+              <td><%= link_to event.counterparty&.name || "—", party_path(event.counterparty) if event.counterparty %></td>
+              <td class="num"><%= number_to_currency(event.amount, unit: currency_symbol(event.currency)) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="muted">Nothing yet. Connectors feed this graph.</p>
+    <% end %>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Connected sources</h2>
+  <% if @connectors.any? %>
+    <ul class="plain-list">
+      <% @connectors.each do |connector| %>
+        <li>
+          <%= link_to connector.name, connector_path(connector) %>
+          <span class="badge <%= connector.status == "active" ? "badge-ok" : "badge-err" %>"><%= connector.status %></span>
+          <span class="muted">last sync: <%= connector.last_synced_at ? time_ago_in_words(connector.last_synced_at) + " ago" : "never" %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="muted">No sources connected yet. <%= link_to "Connect one →", new_connector_path %></p>
+  <% end %>
+</section>

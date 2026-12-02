@@ -1,0 +1,29 @@
+<% content_for :title, @connector %>
+
+<header class="page-header">
+  <h1><%= @connector.name %></h1>
+  <p class="muted">
+    <%= Connector::KINDS[@connector.kind] %> ·
+    <span class="badge <%= @connector.status == "active" ? "badge-ok" : "badge-err" %>"><%= @connector.status %></span> ·
+    last sync: <%= @connector.last_synced_at ? time_ago_in_words(@connector.last_synced_at) + " ago" : "never" %>
+  </p>
+</header>
+
+<div class="two-col">
+  <section class="card">
+    <h2>Run a sync</h2>
+    <p class="muted">Pulls fresh data, records provenance, and re-runs entity resolution.</p>
+    <%= button_to "Sync now", sync_connector_path(@connector), method: :post, class: "btn btn-primary" %>
+  </section>
+
+  <% if @connector.kind == "csv_bank" %>
+    <section class="card">
+      <h2>Upload a bank export (CSV)</h2>
+      <p class="muted">Columns: <code>date, description, amount, counterparty, reference</code></p>
+      <%= form_with url: upload_connector_path(@connector), local: true, multipart: true, class: "stack" do %>
+        <%= file_field_tag :file, accept: ".csv,text/csv", required: true %>
+        <%= submit_tag "Upload & sync", class: "btn btn-primary" %>
+      <% end %>
+    </section>
+  <% end %>
+</div>

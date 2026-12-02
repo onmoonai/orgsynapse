@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Orgsynapse" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="public-body">
+    <div class="public-card">
+      <div class="brand">orgsynapse</div>
+      <p class="tagline">The company brain: your accounting, CRM and bank data,
+        unified in one knowledge graph you can actually talk to.</p>
+      <%= yield %>
+      <div class="public-footer">
+        <% if controller_name == "sessions" %>
+          <%= link_to "New company? Create a workspace →", new_onboarding_path %>
+        <% else %>
+          <%= link_to "← Already have an account? Sign in", sign_in_path %>
+        <% end %>
+      </div>
+    </div>
+  </body>
+</html>

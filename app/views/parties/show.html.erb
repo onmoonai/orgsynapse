@@ -1,0 +1,67 @@
+<% content_for :title, @party %>
+
+<header class="page-header">
+  <h1><%= @party.name %></h1>
+  <p class="muted">
+    <%= @party.type %> · <%= @roles.join(", ").presence || "no roles" %>
+    <% if @party.merged? %> — merged into <%= link_to @party.merged_into, party_path(@party.merged_into) %><% end %>
+  </p>
+</header>
+
+<div class="two-col">
+  <section class="card">
+    <h2>Identity</h2>
+    <dl class="def-list">
+      <dt>Email</dt><dd><%= @party.email.presence || "—" %></dd>
+      <dt>Tax ID</dt><dd><%= @party.tax_id.presence || "—" %></dd>
+      <dt>Country</dt><dd><%= @party.country_code.presence || "—" %></dd>
+    </dl>
+    <h3>Provenance</h3>
+    <ul class="plain-list">
+      <% @party.source_refs.each do |ref| %>
+        <li><span class="badge"><%= ref.source_system %></span> <%= ref.external_id %> · synced <%= short_date(ref.synced_at.to_date) %></li>
+      <% end %>
+      <% if @party.source_refs.empty? %><li class="muted">manual entry</li><% end %>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Knowledge graph</h2>
+    <h3>Totals</h3>
+    <dl class="def-list">
+      <dt>Total sales</dt><dd><%= number_to_currency(@party.total_for("SalesInvoice") / 100.0) %></dd>
+      <dt>Total purchases</dt><dd><%= number_to_currency(@party.total_for("PurchaseInvoice") / 100.0) %></dd>
+      <dt>Open sales invoices</dt><dd><%= @party.sales_invoices.where(status: "open").count %></dd>
+    </dl>
+    <% if @deals.any? %>
+      <h3>Deals</h3>
+      <ul class="plain-list">
+        <% @deals.each do |deal| %>
+          <li><%= deal.name %> — <span class="badge"><%= deal.stage %></span></li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Recent events</h2>
+  <% if @events.any? %>
+    <table>
+      <thead><tr><th>Date</th><th>Type</th><th>Reference</th><th>Status</th><th>Amount</th></tr></thead>
+      <tbody>
+        <% @events.each do |event| %>
+          <tr>
+            <td><%= short_date(event.occurred_on) %></td>
+            <td><%= event.class.name.demodulize.humanize %></td>
+            <td><%= event.reference.presence || "—" %></td>
+            <td><span class="badge"><%= event.status %></span></td>
+            <td class="num"><%= number_to_currency(event.amount, unit: currency_symbol(event.currency)) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="muted">No events involving this party yet.</p>
+  <% end %>
+</section>

@@ -1,0 +1,28 @@
+<% content_for :title, "Connectors" %>
+
+<header class="page-header">
+  <h1>Connected sources</h1>
+  <p class="muted">Every connector normalizes its data into the canonical ontology — a new market is just a new adapter.</p>
+</header>
+
+<section class="card">
+  <% if @connectors.any? %>
+    <table>
+      <thead><tr><th>Name</th><th>Type</th><th>Status</th><th>Last sync</th><th></th></tr></thead>
+      <tbody>
+        <% @connectors.each do |connector| %>
+          <tr>
+            <td><%= link_to connector.name, connector_path(connector) %></td>
+            <td><%= Connector::KINDS[connector.kind] %></td>
+            <td><span class="badge <%= connector.status == "active" ? "badge-ok" : "badge-err" %>"><%= connector.status %></span></td>
+            <td><%= connector.last_synced_at ? time_ago_in_words(connector.last_synced_at) + " ago" : "never" %></td>
+            <td><%= link_to "Open →", connector_path(connector) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="muted">No sources connected.</p>
+  <% end %>
+  <%= link_to "Connect a source", new_connector_path, class: "btn btn-primary" %>
+</section>

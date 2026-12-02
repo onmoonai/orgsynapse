@@ -1,0 +1,11 @@
+<h2>Sign in</h2>
+
+<%= form_with url: sign_in_path, local: true, class: "stack" do %>
+  <%= label_tag :email, "Work email" %>
+  <%= email_field_tag :email, nil, required: true, autofocus: true, placeholder: "you@company.com" %>
+
+  <%= label_tag :password, "Password" %>
+  <%= password_field_tag :password, nil, required: true %>
+
+  <%= submit_tag "Sign in", class: "btn btn-primary" %>
+<% end %>

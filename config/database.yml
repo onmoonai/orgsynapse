@@ -1,0 +1,34 @@
+# PostgreSQL. The company knowledge graph, tenant partitions, and (later) vector
+# index all live here. Connect as the local super-user role by default; override
+# via ORGSYNAPSE_DATABASE_URL in production.
+default: &default
+  adapter: postgresql
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  timeout: 5000
+
+development:
+  <<: *default
+  database: orgsynapse_development
+
+test:
+  <<: *default
+  database: orgsynapse_test
+
+# Production database via ORGSYNAPSE_DATABASE_URL or Kamal env.
+production:
+  primary:
+    <<: *default
+    database: orgsynapse_production
+    url: <%= ENV["ORGSYNAPSE_DATABASE_URL"] %>
+  cache:
+    <<: *default
+    database: orgsynapse_production_cache
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *default
+    database: orgsynapse_production_queue
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *default
+    database: orgsynapse_production_cable
+    migrations_paths: db/cable_migrate

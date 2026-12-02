@@ -1,0 +1,30 @@
+<% content_for :title, "Chat" %>
+
+<header class="page-header">
+  <h1>Ask the company brain</h1>
+  <p class="muted">Answers are grounded in your knowledge graph, with citations to source systems.</p>
+</header>
+
+<div class="two-col">
+  <aside class="card">
+    <h2>Conversations</h2>
+    <%= form_with url: conversations_path, local: true, class: "stack" do %>
+      <%= text_field_tag "conversation[title]", nil, placeholder: "New question thread…" %>
+      <%= submit_tag "Start", class: "btn btn-small" %>
+    <% end %>
+    <ul class="plain-list" id="conversation_list">
+      <% @conversations.each do |conversation| %>
+        <li><%= link_to conversation.title.presence || "New conversation", conversation_path(conversation) %></li>
+      <% end %>
+    </ul>
+  </aside>
+
+  <section class="card">
+    <h2>Start a conversation</h2>
+    <p class="muted">Try asking things like:</p>
+    <ul class="muted">
+      <li>“What do we know about Acme?”</li>
+      <li>“Which customers have open invoices?”</li>
+    </ul>
+  </section>
+</div>

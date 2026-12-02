@@ -1,0 +1,19 @@
+<% content_for :title, @conversation %>
+
+<header class="page-header">
+  <h1><%= @conversation %></h1>
+  <p class="muted"><%= link_to "← All conversations", conversations_path %></p>
+</header>
+
+<div class="chat">
+  <div id="messages" class="messages">
+    <% @conversation.messages.order(:created_at).each do |message| %>
+      <%= render "messages/message", message: %>
+    <% end %>
+  </div>
+
+  <%= form_with model: @message, url: conversation_messages_path(@conversation), local: true, class: "chat-input" do |form| %>
+    <%= form.text_field :content, placeholder: "Ask about your company…", required: true, autofocus: true %>
+    <%= form.submit "Ask", class: "btn btn-primary" %>
+  <% end %>
+</div>

@@ -1,0 +1,46 @@
+<% content_for :title, "Review queue" %>
+
+<header class="page-header">
+  <h1>Entity resolution review</h1>
+  <p class="muted">The same company often appears under different names in your accounting, CRM and bank feeds.
+    These are the merges orgsynapse suggests — you decide.</p>
+</header>
+
+<section class="card">
+  <h2>Pending (<%= @suggestions.size %>)</h2>
+  <% if @suggestions.any? %>
+    <table>
+      <thead><tr><th>Keep</th><th>Duplicate</th><th>Why</th><th>Confidence</th><th></th></tr></thead>
+      <tbody>
+        <% @suggestions.each do |suggestion| %>
+          <tr>
+            <td><%= link_to suggestion.party.name, party_path(suggestion.party) %></td>
+            <td><%= link_to suggestion.duplicate_party.name, party_path(suggestion.duplicate_party) %></td>
+            <td class="muted"><%= suggestion.reason %></td>
+            <td><span class="badge badge-ok"><%= (suggestion.score * 100).round %>%</span></td>
+            <td class="actions">
+              <%= button_to "Merge", accept_entity_match_suggestion_path(suggestion), method: :post, class: "btn btn-primary btn-small" %>
+              <%= button_to "Dismiss", reject_entity_match_suggestion_path(suggestion), method: :post, class: "btn btn-ghost btn-small" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="muted">Nothing to review — the graph is clean. 🎉</p>
+  <% end %>
+</section>
+
+<% if @resolved.any? %>
+  <section class="card">
+    <h2>Recently resolved</h2>
+    <ul class="plain-list">
+      <% @resolved.each do |suggestion| %>
+        <li>
+          <span class="badge <%= suggestion.status == "accepted" ? "badge-ok" : "badge-err" %>"><%= suggestion.status %></span>
+          <%= suggestion.duplicate_party.name %> → <%= suggestion.party.name %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

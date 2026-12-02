@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Orgsynapse" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Orgsynapse">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">orgsynapse</div>
+        <% if current_tenant %>
+          <div class="tenant">
+            <%= current_tenant %>
+            <span class="badge badge-market"><%= current_tenant.market.upcase %></span>
+          </div>
+          <nav>
+            <%= link_to "Dashboard", root_path, class: nav_class(root_path) %>
+            <%= link_to "Chat", conversations_path, class: nav_class(conversations_path) %>
+            <%= link_to "Parties", parties_path, class: nav_class(parties_path) %>
+            <%= link_to "Review queue", entity_match_suggestions_path, class: nav_class(entity_match_suggestions_path) %>
+            <%= link_to "Connectors", connectors_path, class: nav_class(connectors_path) %>
+          </nav>
+          <div class="sidebar-footer">
+            <div class="whoami"><%= current_user %></div>
+            <%= button_to "Sign out", sign_out_path, method: :delete, class: "btn btn-ghost btn-small" %>
+          </div>
+        <% end %>
+      </aside>
+      <main class="content">
+        <% if notice %><div class="flash flash-notice"><%= notice %></div><% end %>
+        <% if alert %><div class="flash flash-alert"><%= alert %></div><% end %>
+        <%= yield %>
+      </main>
+    </div>
+  </body>
+</html>
